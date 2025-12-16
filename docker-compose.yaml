@@ -1,0 +1,275 @@
+name: demo-app-expenses
+
+volumes:
+  prometheus_data: {}
+  grafana-data: {}
+  loki-data: {}
+
+services:
+  server:
+    build:
+      context: ./app
+      dockerfile: packages/server/Dockerfile
+    ports:
+      - "${SERVER_PORT}:${SERVER_PORT}"
+    expose:
+      - "${SERVER_PORT}"
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - SERVER_PORT=${SERVER_PORT}
+      - MCP_HOST=http://server:${SERVER_PORT}/api
+      - CERBOS_HOST=cerbos:3593
+      - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
+      - OTEL_EXPORTER_OTLP_INSECURE=true
+      - OTLP_ENDPOINT=jaeger:4317
+      - OTEL_LOGS_EXPORTER=none
+      - DATABASE_URL=postgresql://${SERVER_POSTGRES_USER}:${SERVER_POSTGRES_PASSWORD}@db:5432/${SERVER_POSTGRES_DB}
+      - CHROMA_ENDPOINT=http://chroma:${CHROMA_PORT}
+      - CHROMA_API_TOKEN=${CHROMA_API_TOKEN}
+      - OPENAI_API_KEY=${SERVER_OPENAI_API_KEY:-}
+      - KEYCLOAK_BASE_URL=http://keycloak:${KC_HTTP_PORT}
+      - KEYCLOAK_MASTER_REALM=${KEYCLOAK_MASTER_REALM}
+      - KEYCLOAK_MASTER_CLIENT_ID=${KEYCLOAK_MASTER_CLIENT_ID}
+      - KEYCLOAK_APP_REALM=${KEYCLOAK_APP_REALM}
+      - KEYCLOAK_APP_CLIENT_ID=${KEYCLOAK_APP_CLIENT_ID}
+      - KEYCLOAK_USERNAME=${KC_BOOTSTRAP_ADMIN_USERNAME}
+      - KEYCLOAK_PASSWORD=${KC_BOOTSTRAP_ADMIN_PASSWORD}
+      - CERBOS_HUB_CLIENT_ID=${SERVER_CERBOS_HUB_CLIENT_ID}
+      - CERBOS_HUB_CLIENT_SECRET=${SERVER_CERBOS_HUB_CLIENT_SECRET}
+      - CERBOS_HUB_STORE_ID=${SERVER_CERBOS_HUB_STORE_ID}
+    depends_on:
+      cerbos:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      chroma:
+        condition: service_started
+      jaeger:
+        condition: service_started
+
+  client:
+    build:
+      context: ./app
+      dockerfile: packages/client/Dockerfile
+      args:
+        - VITE_CERBOS_HUB_WASM_BUNDLE_URL=${CERBOS_HUB_WASM_BUNDLE_URL}
+        - VITE_HOST=http://localhost:${API_GATEWAY_PORT}
+        - VITE_API_HOST=http://localhost:${API_GATEWAY_PORT}
+        - VITE_AUTHORITY=http://localhost:${KC_HTTP_PORT}/realms/${KEYCLOAK_APP_REALM}
+        - VITE_CLIENT_ID=${KEYCLOAK_APP_CLIENT_ID}
+    expose:
+      - "${CLIENT_PORT}"
+    restart: unless-stopped
+    depends_on:
+      - server
+
+  envoy:
+    build:
+      context: ./api-gateway/envoy
+    ports:
+      - "${API_GATEWAY_PORT}:${API_GATEWAY_PORT}"
+    environment:
+      - PORT=${API_GATEWAY_PORT}
+      - SERVER_HOST=server
+      - SERVER_PORT=${SERVER_PORT}
+      - CLIENT_HOST=client
+      - CLIENT_PORT=${CLIENT_PORT}
+      - CERBOS_HOST=cerbos:3592
+      - CERBOS_PROXY_HOST=envoy-proxy
+      - CERBOS_PROXY_PORT=${CERBOS_PROXY_PORT}
+    depends_on:
+      server:
+        condition: service_started
+      client:
+        condition: service_started
+      cerbos:
+        condition: service_healthy
+      envoy-proxy:
+        condition: service_started
+
+  envoy-proxy:
+    build:
+      context: ./api-gateway/cerbos-proxy
+    expose:
+      - ${CERBOS_PROXY_PORT}
+    environment:
+      - PORT=${CERBOS_PROXY_PORT}
+      - CERBOS_HOST=cerbos:3592
+      - SERVER_HOST=http://server:${SERVER_PORT}
+    depends_on:
+      server:
+        condition: service_started
+      cerbos:
+        condition: service_healthy
+
+  cerbos:
+    image: ghcr.io/cerbos/cerbos:0.46.0
+    expose:
+      - "3592"
+      - "3593"
+    environment:
+      - CERBOS_NO_TELEMETRY=1
+      - CERBOS_HUB_CLIENT_ID=${CERBOS_HUB_CLIENT_ID}
+      - CERBOS_HUB_CLIENT_SECRET=${CERBOS_HUB_CLIENT_SECRET}
+      - CERBOS_HUB_DEPLOYMENT_ID=${CERBOS_HUB_DEPLOYMENT_ID}
+      - OTEL_SERVICE_NAME=cerbos
+      - OTEL_TRACES_SAMPLER=always_on
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4317
+      - OTEL_EXPORTER_OTLP_INSECURE=true
+    volumes:
+      - ./cerbos/config-hub.yaml:/config.yaml
+    restart: unless-stopped
+    depends_on:
+      jaeger:
+        condition: service_started
+    command: "server --config=/config.yaml"
+
+  jaeger:
+    image: jaegertracing/all-in-one:1
+    ports:
+      - "16686:16686"
+    expose:
+      - "16686:16686"
+      - "4317:4317"
+      - "4318:4318"
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+
+  db:
+    build:
+      context: ./db
+    ports:
+      - ${SERVER_POSTGRES_LOCAL_PORT}:5432
+    env_file:
+      - .env
+    environment:
+      - POSTGRES_DB=${SERVER_POSTGRES_DB}
+      - POSTGRES_USER=${SERVER_POSTGRES_USER}
+      - POSTGRES_PASSWORD=${SERVER_POSTGRES_PASSWORD}
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${SERVER_POSTGRES_USER} -d ${SERVER_POSTGRES_DB}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  keycloak-db:
+    build:
+      context: ./keycloak/db
+    ports:
+      - ${KC_DB_URL_PORT}:5432
+    env_file:
+      - .env
+    environment:
+      - POSTGRES_DB=${KC_POSTGRES_DB}
+      - POSTGRES_USER=${KC_POSTGRES_USER}
+      - POSTGRES_PASSWORD=${KC_POSTGRES_PASSWORD}
+    healthcheck:
+      test:
+        ["CMD-SHELL", "pg_isready -U ${KC_POSTGRES_USER} -d ${KC_POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  keycloak:
+    build:
+      context: ./keycloak
+    ports:
+      - ${KC_HTTP_PORT}:${KC_HTTP_PORT}
+    env_file:
+      - .env
+    environment:
+      - KC_METRICS_ENABLED=true
+      - KC_HEALTH_ENABLED=true
+      - KC_HOSTNAME=localhost
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+    restart: always
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "exec 3<>/dev/tcp/127.0.0.1/9000; echo -e 'GET /health/ready HTTP/1.1\r\nHost: localhost:9000\r\nConnection: close\r\n\r\n' >&3;cat <&3 | grep -q '\"status\": \"UP\"' && exit 0 || exit 1",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  chroma:
+    image: chromadb/chroma:1.0.15
+    ports:
+      - ${CHROMA_PORT}:${CHROMA_PORT}
+    environment:
+      - IS_PERSISTENT=TRUE
+      - CHROMA_PORT=${CHROMA_PORT}
+      - ANONYMIZED_TELEMETRY=false
+      - CHROMA_SERVER_AUTHN_PROVIDER=chromadb.auth.token_authn.TokenAuthenticationServerProvider
+      - CHROMA_SERVER_AUTHN_CREDENTIALS=${CHROMA_API_TOKEN}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "curl",
+          "-f",
+          "http://localhost:${CHROMA_PORT}/api/v2/heartbeat",
+        ]
+      interval: 5s
+      timeout: 10s
+      retries: 3
+    volumes:
+      - ./chroma/:/data
+
+  # prometheus:
+  #   image: prom/prometheus:latest
+  #   restart: unless-stopped
+  #   volumes:
+  #     - ./prometheus/prometheus.yaml:/etc/prometheus/prometheus.yml
+  #     - prometheus_data:/prometheus
+  #   command:
+  #     - "--config.file=/etc/prometheus/prometheus.yml"
+  #     - "--storage.tsdb.path=/prometheus"
+  #     - "--web.console.libraries=/etc/prometheus/console_libraries"
+  #     - "--web.console.templates=/etc/prometheus/consoles"
+  #     - "--web.enable-lifecycle"
+  #   expose:
+  #     - 9090
+
+  # grafana:
+  #   image: grafana/grafana:latest
+  #   ports:
+  #     - 3000:3000
+  #   environment:
+  #     - GF_AUTH_ANONYMOUS_ENABLED=true
+  #     - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+  #   restart: unless-stopped
+  #   volumes:
+  #     - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources
+  #     - ./grafana/provisioning/dashboard.yaml:/etc/grafana/provisioning/dashboards/main.yaml
+  #     - ./grafana/provisioning/dashboards:/var/lib/grafana/dashboards
+  #     - grafana-data:/var/lib/grafana
+
+  # loki:
+  #   image: grafana/loki:2.8.0
+  #   ports:
+  #     - "3100"
+  #   volumes:
+  #     # directory must be created first, with uid:gid 10001:10001
+  #     - loki-data:/loki
+
+  # promtail:
+  #   image: grafana/promtail:2.8.0
+  #   volumes:
+  #     # custom config will read logs from the containers of
+  #     # this project
+  #     - ./loki/promtail-config.yaml:/etc/promtail/config.yml
+  #     # to read container labels and logs
+  #     - /var/run/docker.sock:/var/run/docker.sock
+  #     - /var/lib/docker/containers:/var/lib/docker/containers

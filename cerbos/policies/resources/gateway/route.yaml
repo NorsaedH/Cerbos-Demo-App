@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=https://api.cerbos.dev/latest/cerbos/policy/v1/Policy.schema.json
+---
+apiVersion: api.cerbos.dev/v1
+resourcePolicy:
+  version: "default"
+  resource: "gateway::route"
+  rules:
+    - actions: ["GET"]
+      effect: EFFECT_ALLOW
+      roles:
+        - USER
+        - MANAGER
+        - ADMIN
+      condition:
+        match:
+          expr: R.attr.path.startsWith("/api/v1/me")
+
+    - actions: ["GET", "POST"]
+      effect: EFFECT_ALLOW
+      roles:
+        - USER
+        - MANAGER
+        - ADMIN
+      condition:
+        match:
+          any:
+            of:
+              - expr: R.attr.path.startsWith("/api/v1/expenses")
+              - expr: R.attr.path.startsWith("/api/v1/claims")
+              - expr: R.attr.path.startsWith("/api/v1/loans")
+              - expr: R.attr.path.startsWith("/api/v1/patients")
+              - expr: R.attr.path.startsWith("/api/v1/transactions")
+
+    # Always allow access to internal routes (e.g. for metrics, health checks, usage stats)
+    - actions: ["GET", "POST"]
+      effect: EFFECT_ALLOW
+      roles:
+        - "*"
+      condition:
+        match:
+          expr: R.attr.path.startsWith("/api/v1/cerbos")
+
+    - actions: ["*"]
+      effect: EFFECT_ALLOW
+      roles:
+        - "*"
+      condition:
+        match:
+          expr: R.attr.path.startsWith("/api/v1/_")

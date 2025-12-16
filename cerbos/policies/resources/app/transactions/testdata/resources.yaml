@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=https://api.cerbos.dev/latest/cerbos/policy/v1/TestFixture/Resources.schema.json
+resources:
+  transaction1:
+    id: transaction1
+    kind: app::transaction
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-07-21T14:47:51.063Z"
+      transactionType: "TRANSFER"
+      region: EMEA
+      amount: 15000
+      currency: "USD"
+      description: "Monthly budget transfer"
+      status: PENDING
+  transaction2:
+    id: transaction2
+    kind: app::transaction
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-09-21T12:47:51.063Z"
+      transactionType: "PAYMENT"
+      region: EMEA
+      amount: 5000
+      currency: "USD"
+      description: "Vendor payment"
+      status: COMPLETED
+      approvedBy: frank
+  transaction3:
+    id: transaction3
+    kind: app::transaction
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-09-21T14:42:51.063Z"
+      transactionType: "WITHDRAWAL"
+      region: EMEA
+      amount: 150000
+      currency: "USD"
+      description: "Large withdrawal"
+      status: PENDING
+  transaction4:
+    id: transaction4
+    kind: app::transaction
+    scope: org1
+    attr:
+      ownerId: frank
+      createdAt: "2021-10-01T10:00:00.021-05:00"
+      transactionType: "DEPOSIT"
+      region: EMEA
+      amount: 25000
+      currency: "USD"
+      description: "Account deposit"
+      status: PENDING
+  transaction5:
+    id: transaction5
+    kind: app::transaction
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-09-21T12:47:51.063Z"
+      transactionType: "TRANSFER"
+      region: EMEA
+      amount: 8000
+      currency: "USD"
+      description: "Inter-account transfer"
+      status: FAILED
+      approvedBy: frank
+  over10000:
+    id: over10000
+    kind: app::transaction
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-09-21T12:47:51.063Z"
+      transactionType: "WITHDRAWAL"
+      region: EMEA
+      amount: 15000
+      currency: "USD"
+      description: "Large withdrawal"
+      status: PENDING
+  under10000:
+    id: under10000
+    kind: app::transaction
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-09-21T12:47:51.063Z"
+      transactionType: "TRANSFER"
+      region: EMEA
+      amount: 5000
+      currency: "USD"
+      description: "Transfer under limit"
+      status: PENDING

@@ -1,0 +1,160 @@
+# yaml-language-server: $schema=https://api.cerbos.dev/latest/cerbos/policy/v1/Policy.schema.json
+#
+# Claim Resource Policy - Permission Matrix
+# ==========================================
+#
+# ┌─────────────────┬───────────┬──────────────┬────────────────┬────────────────┬─────────────────┐
+# │     Action      │   ADMIN   │     USER     │    MANAGER     │    FINANCE     │ FINANCE_MANAGER │
+# ├─────────────────┼───────────┼──────────────┼────────────────┼────────────────┼─────────────────┤
+# │ view            │   ALLOW   │ OWNER only   │ REGION_MANAGER │ FINANCE dept   │ FINANCE dept    │
+# │ view:approver   │   ALLOW   │ OWNER+APPR   │      DENY      │ FINANCE dept   │ FINANCE dept    │
+# │ create          │   ALLOW   │    ALLOW     │     ALLOW      │     ALLOW      │     ALLOW       │
+# │ update          │   ALLOW   │ OWNER+SUBM   │ REGION_MANAGER │ FINANCE dept   │ FINANCE dept    │
+# │ approve         │   ALLOW   │     DENY     │      DENY      │ <$10K+!OWNER  │   !OWNER        │
+# │ delete          │   ALLOW   │ OWNER+SUBM   │      DENY      │     DENY       │     ALLOW       │
+# └─────────────────┴───────────┴──────────────┴────────────────┴────────────────┴─────────────────┘
+#
+# Legend:
+#   OWNER        = Resource owner (ownerId == principal.id)
+#   APPR         = Status == "APPROVED"
+#   SUBM         = Status == "SUBMITTED" or "UNDER_REVIEW"
+#   REGION_MANAGER = Manager in same region
+#   FINANCE dept = Department == "FINANCE"
+#   <$10K        = Amount < $10,000
+#   !OWNER       = Not resource owner
+#
+---
+apiVersion: api.cerbos.dev/v1
+metadata:
+  annotations:
+    hub.cerbos.cloud/embedded-pdp: "true"
+resourcePolicy:
+  version: "default"
+  # Importing `common_roles` in so they can be used in the resource policy.
+  importDerivedRoles:
+    - common_roles
+    - claims_roles
+
+  # This resource file is reviewed for when checking permissions when a resource
+  # is of `kind` "claim:object"
+  resource: "app::claim"
+
+  schemas:
+    principalSchema:
+      ref: cerbos:///principal.json
+    resourceSchema:
+      ref: cerbos:///claim.json
+
+  rules:
+    # If the `principal`s role is `admin` then all the actions are allowed.
+    - actions: ["*"]
+      effect: EFFECT_ALLOW
+      roles:
+        - ADMIN
+
+    # If the `principal` is not part of the organization, then they are denied
+    - actions: ["*"]
+      effect: EFFECT_DENY
+      roles:
+        - USER
+        - ADMIN
+      condition:
+        match:
+          expr: >
+            !(R.scope in P.attr.organizations)
+
+    # A `principal` that belongs to any of these groups "OWNER", "FINANCE" or
+    # "REGION_MANAGER" is allowed to perform action "view".
+    - actions: ["view"]
+      effect: EFFECT_ALLOW
+      derivedRoles:
+        - OWNER
+        - FINANCE
+        - REGION_MANAGER
+
+    # A `principal` that belongs to any of these groups "OWNER" or "FINANCE" is
+    # allowed to view the approver field via "view:approver" action.
+    - actions: ["view:approver"]
+      effect: EFFECT_ALLOW
+      derivedRoles:
+        - FINANCE
+        - FINANCE_MANAGER
+
+    # A `principal` that owns the resource can view the approver if it is approved
+    - actions: ["view:approver"]
+      effect: EFFECT_ALLOW
+      derivedRoles:
+        - OWNER
+      condition:
+        match:
+          expr: request.resource.attr.status == "APPROVED"
+      output:
+        when:
+          ruleActivated: |-
+            {"principal": P.id, "resource": R.id, "timestamp": now(), "message": "Allowed to view approved"}
+          conditionNotMet: |-
+            {"principal": P.id, "resource": R.id, "timestamp": now(), "message": "Not allowed to view approved"}
+
+    - actions: ["create"]
+      effect: EFFECT_ALLOW
+      roles:
+        - USER
+        - MANAGER
+
+    # A `principal` that owns the resource can update if it is SUBMITTED or UNDER_REVIEW
+    - actions: ["update"]
+      effect: EFFECT_ALLOW
+      derivedRoles:
+        - OWNER
+      condition:
+        match:
+          any:
+            of:
+              - expr: request.resource.attr.status == "SUBMITTED"
+              - expr: request.resource.attr.status == "UNDER_REVIEW"
+
+    # A `principal` that belongs to "FINANCE_MANAGER" role is allowed to perform "approve"
+    # for any amount if they did not create it
+    - actions: ["approve"]
+      effect: EFFECT_ALLOW
+      derivedRoles:
+        - FINANCE_MANAGER
+      condition:
+        match:
+          all:
+            of:
+              - expr: request.resource.attr.ownerId != request.principal.id
+              - expr: request.resource.attr.status == "UNDER_REVIEW"
+
+    # A `principal` that belongs to "FINANCE" role is allowed to perform "approve"
+    # action if the amount is <$10000 and they did not create it
+    - actions: ["approve"]
+      effect: EFFECT_ALLOW
+      derivedRoles:
+        - FINANCE
+      condition:
+        match:
+          all:
+            of:
+              - expr: request.resource.attr.amount < 10000
+              - expr: request.resource.attr.ownerId != request.principal.id
+              - expr: request.resource.attr.status == "UNDER_REVIEW"
+
+    # A `principal` that belongs to "FINANCE_MANAGER" role is allowed to perform "delete"
+    # action.
+    - actions: ["delete"]
+      effect: EFFECT_ALLOW
+      derivedRoles:
+        - FINANCE_MANAGER
+
+    # A `principal` that owns the resource, with the status of SUBMITTED and created
+    # within the last hour can perform the "delete"
+    - actions: ["delete"]
+      effect: EFFECT_ALLOW
+      derivedRoles:
+        - OWNER
+      condition:
+        match:
+          all:
+            of:
+              - expr: request.resource.attr.status == "SUBMITTED"

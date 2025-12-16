@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=https://api.cerbos.dev/latest/cerbos/policy/v1/TestSuite.schema.json
+
+name: Gateway Route test suite
+description: Tests for verifying the gateway route resource policy
+options:
+  now: "2022-09-21T14:51:03.741Z"
+  lenientScopeSearch: true
+
+tests:
+  - name: User Role API Access
+    input:
+      principals:
+        - user_principal
+        - unauthorized_principal
+      resources:
+        - api_route_get
+        - api_route_post
+      actions:
+        - GET
+        - POST
+
+    expected:
+      - principal: user_principal
+        resource: api_route_get
+        actions:
+          GET: EFFECT_ALLOW
+          POST: EFFECT_ALLOW
+
+      - principal: user_principal
+        resource: api_route_post
+        actions:
+          GET: EFFECT_ALLOW
+          POST: EFFECT_ALLOW
+
+      - principal: unauthorized_principal
+        resource: api_route_get
+        actions:
+          GET: EFFECT_DENY
+          POST: EFFECT_DENY
+
+      - principal: unauthorized_principal
+        resource: api_route_post
+        actions:
+          GET: EFFECT_DENY
+          POST: EFFECT_DENY
+
+  - name: Manager Role API Access
+    input:
+      principals:
+        - manager_principal
+      resources:
+        - api_route_get
+        - api_route_post
+      actions:
+        - GET
+        - POST
+
+    expected:
+      - principal: manager_principal
+        resource: api_route_get
+        actions:
+          GET: EFFECT_ALLOW
+          POST: EFFECT_ALLOW
+
+      - principal: manager_principal
+        resource: api_route_post
+        actions:
+          GET: EFFECT_ALLOW
+          POST: EFFECT_ALLOW
+
+  - name: Admin Role API Access
+    input:
+      principals:
+        - admin_principal
+      resources:
+        - api_route_get
+        - api_route_post
+      actions:
+        - GET
+        - POST
+
+    expected:
+      - principal: admin_principal
+        resource: api_route_get
+        actions:
+          GET: EFFECT_ALLOW
+          POST: EFFECT_ALLOW
+
+      - principal: admin_principal
+        resource: api_route_post
+        actions:
+          GET: EFFECT_ALLOW
+          POST: EFFECT_ALLOW

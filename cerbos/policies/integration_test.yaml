@@ -1,0 +1,294 @@
+# yaml-language-server: $schema=https://api.cerbos.dev/latest/cerbos/policy/v1/TestSuite.schema.json
+
+name: Integration test suite
+description: Tests for verifying cross-resource and cross-vertical authorization scenarios
+options:
+  now: "2022-09-21T14:51:03.741Z"
+  lenientScopeSearch: true
+
+tests:
+  - name: Cross-Vertical Authorization
+    input:
+      principals:
+        - sally
+        - finance_manager
+        - admin_principal
+      resources:
+        - expense1
+        - loan1
+        - claim1
+        - patient1
+        - transaction1
+      actions:
+        - view
+        - approve
+        - delete
+
+    expected:
+      - principal: sally
+        resource: expense1
+        actions:
+          view: EFFECT_ALLOW
+          approve: EFFECT_DENY
+          delete: EFFECT_ALLOW
+
+      - principal: sally
+        resource: loan1
+        actions:
+          view: EFFECT_ALLOW
+          approve: EFFECT_DENY
+          delete: EFFECT_DENY
+
+      - principal: sally
+        resource: claim1
+        actions:
+          view: EFFECT_ALLOW
+          approve: EFFECT_DENY
+          delete: EFFECT_ALLOW
+
+      - principal: sally
+        resource: patient1
+        actions:
+          view: EFFECT_ALLOW
+          approve: EFFECT_DENY
+          delete: EFFECT_ALLOW
+
+      - principal: sally
+        resource: transaction1
+        actions:
+          view: EFFECT_ALLOW
+          approve: EFFECT_DENY
+          delete: EFFECT_ALLOW
+
+      - principal: finance_manager
+        resource: expense1
+        actions:
+          view: EFFECT_ALLOW
+          approve: EFFECT_ALLOW
+          delete: EFFECT_ALLOW
+
+      - principal: finance_manager
+        resource: loan1
+        actions:
+          view: EFFECT_ALLOW
+          approve: EFFECT_DENY
+          delete: EFFECT_ALLOW
+
+      - principal: finance_manager
+        resource: claim1
+        actions:
+          view: EFFECT_ALLOW
+          approve: EFFECT_DENY
+          delete: EFFECT_ALLOW
+
+      - principal: finance_manager
+        resource: patient1
+        actions:
+          view: EFFECT_ALLOW
+          approve: EFFECT_ALLOW
+          delete: EFFECT_ALLOW
+
+      - principal: finance_manager
+        resource: transaction1
+        actions:
+          view: EFFECT_ALLOW
+          approve: EFFECT_ALLOW
+          delete: EFFECT_ALLOW
+
+      - principal: admin_principal
+        resource: expense1
+        actions:
+          view: EFFECT_ALLOW
+          approve: EFFECT_ALLOW
+          delete: EFFECT_ALLOW
+
+      - principal: admin_principal
+        resource: loan1
+        actions:
+          view: EFFECT_ALLOW
+          approve: EFFECT_ALLOW
+          delete: EFFECT_ALLOW
+
+      - principal: admin_principal
+        resource: claim1
+        actions:
+          view: EFFECT_ALLOW
+          approve: EFFECT_ALLOW
+          delete: EFFECT_ALLOW
+
+      - principal: admin_principal
+        resource: patient1
+        actions:
+          view: EFFECT_ALLOW
+          approve: EFFECT_ALLOW
+          delete: EFFECT_ALLOW
+
+      - principal: admin_principal
+        resource: transaction1
+        actions:
+          view: EFFECT_ALLOW
+          approve: EFFECT_ALLOW
+          delete: EFFECT_ALLOW
+
+  - name: Multi-Layer Authorization Chain
+    input:
+      principals:
+        - sally
+        - finance_manager
+        - expenses_service
+      resources:
+        - gateway_expense_route
+        - mcp_expense_data
+        - app_expense_resource
+      actions:
+        - GET
+        - POST
+        - list_expenses
+        - view
+
+    expected:
+      - principal: sally
+        resource: gateway_expense_route
+        actions:
+          GET: EFFECT_ALLOW
+          POST: EFFECT_ALLOW
+
+      - principal: sally
+        resource: mcp_expense_data
+        actions:
+          GET: EFFECT_DENY
+          POST: EFFECT_DENY
+          list_expenses: EFFECT_ALLOW
+          view: EFFECT_DENY
+
+      - principal: sally
+        resource: app_expense_resource
+        actions:
+          GET: EFFECT_DENY
+          POST: EFFECT_DENY
+          list_expenses: EFFECT_DENY
+          view: EFFECT_ALLOW
+
+      - principal: expenses_service
+        resource: gateway_expense_route
+        actions:
+          GET: EFFECT_DENY
+          POST: EFFECT_DENY
+
+      - principal: expenses_service
+        resource: mcp_expense_data
+        actions:
+          GET: EFFECT_DENY
+          POST: EFFECT_DENY
+          list_expenses: EFFECT_DENY
+          view: EFFECT_DENY
+
+      - principal: expenses_service
+        resource: app_expense_resource
+        actions:
+          GET: EFFECT_DENY
+          POST: EFFECT_DENY
+          list_expenses: EFFECT_DENY
+          view: EFFECT_DENY
+
+      - principal: finance_manager
+        resource: gateway_expense_route
+        actions:
+          GET: EFFECT_ALLOW
+          POST: EFFECT_ALLOW
+
+      - principal: finance_manager
+        resource: mcp_expense_data
+        actions:
+          GET: EFFECT_DENY
+          POST: EFFECT_DENY
+          list_expenses: EFFECT_ALLOW
+          view: EFFECT_DENY
+
+      - principal: finance_manager
+        resource: app_expense_resource
+        actions:
+          GET: EFFECT_DENY
+          POST: EFFECT_DENY
+          list_expenses: EFFECT_DENY
+          view: EFFECT_ALLOW
+
+  - name: Regional Access Control
+    input:
+      principals:
+        - sally
+        - sydney
+        - mark
+        - simon
+      resources:
+        - emea_expense
+        - na_expense
+        - global_expense
+      actions:
+        - view
+        - update
+        - approve
+
+    expected:
+      - principal: sally
+        resource: emea_expense
+        actions:
+          view: EFFECT_ALLOW
+          update: EFFECT_ALLOW
+          approve: EFFECT_DENY
+
+      - principal: sally
+        resource: na_expense
+        actions:
+          view: EFFECT_DENY
+          update: EFFECT_DENY
+          approve: EFFECT_DENY
+
+      - principal: sally
+        resource: global_expense
+        actions:
+          view: EFFECT_ALLOW
+          update: EFFECT_ALLOW
+          approve: EFFECT_DENY
+
+      - principal: sydney
+        resource: emea_expense
+        actions:
+          view: EFFECT_DENY
+          update: EFFECT_DENY
+          approve: EFFECT_DENY
+
+      - principal: sydney
+        resource: na_expense
+        actions:
+          view: EFFECT_ALLOW
+          update: EFFECT_ALLOW
+          approve: EFFECT_DENY
+
+      - principal: mark
+        resource: emea_expense
+        actions:
+          view: EFFECT_ALLOW
+          update: EFFECT_DENY
+          approve: EFFECT_DENY
+
+      - principal: mark
+        resource: na_expense
+        actions:
+          view: EFFECT_DENY
+          update: EFFECT_DENY
+          approve: EFFECT_DENY
+
+      - principal: simon
+        resource: emea_expense
+        actions:
+          view: EFFECT_DENY
+          update: EFFECT_DENY
+          approve: EFFECT_DENY
+
+      - principal: simon
+        resource: na_expense
+        actions:
+          view: EFFECT_ALLOW
+          update: EFFECT_DENY
+          approve: EFFECT_DENY

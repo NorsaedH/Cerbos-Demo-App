@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=https://api.cerbos.dev/latest/cerbos/policy/v1/Policy.schema.json
+---
+apiVersion: api.cerbos.dev/v1
+metadata:
+  annotations:
+    hub.cerbos.cloud/embedded-pdp: "true"
+resourcePolicy:
+  version: "default"
+  importDerivedRoles:
+    - common_roles
+    - expenses_roles
+  resource: "app::entitlements"
+  rules:
+    - actions: ["admin"]
+      effect: EFFECT_ALLOW
+      roles:
+        - ADMIN
+
+    - actions: ["expenses", "claims", "loans", "transactions", "patients"]
+      effect: EFFECT_ALLOW
+      roles:
+        - ADMIN
+        - USER
+        - MANAGER
+
+    - actions: ["reports"]
+      effect: EFFECT_ALLOW
+      roles:
+        - ADMIN
+
+    - actions: ["reports"]
+      effect: EFFECT_ALLOW
+      derivedRoles:
+        - FINANCE
+
+    - actions: ["tax"]
+      effect: EFFECT_ALLOW
+      roles:
+        - ADMIN
+
+    - actions: ["tax"]
+      effect: EFFECT_ALLOW
+      derivedRoles:
+        - FINANCE_MANAGER
+        - FINANCE

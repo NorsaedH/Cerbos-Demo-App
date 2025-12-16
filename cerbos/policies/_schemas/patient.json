@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "ownerId": {
+      "type": "string",
+      "description": "The ID of the user who owns the patient record"
+    },
+    "patientName": {
+      "type": "string",
+      "description": "The name of the patient"
+    },
+    "patientId": {
+      "type": "string",
+      "description": "The unique identifier for the patient"
+    },
+    "medicalCondition": {
+      "type": "string",
+      "description": "The medical condition severity level",
+      "enum": ["ROUTINE", "CRITICAL", "EMERGENCY"]
+    },
+    "assignedDoctor": {
+      "type": "string",
+      "description": "The name of the assigned doctor"
+    },
+    "hospital": {
+      "type": "string",
+      "description": "The hospital where the patient is treated"
+    },
+    "status": {
+      "type": "string",
+      "description": "The status of the patient",
+      "enum": ["ACTIVE", "DISCHARGED", "TRANSFERRED", "PENDING"]
+    },
+    "region": {
+      "type": "string",
+      "description": "The region where the patient is located"
+    }
+  },
+  "required": [
+    "ownerId",
+    "patientName",
+    "patientId",
+    "medicalCondition",
+    "assignedDoctor",
+    "hospital",
+    "status",
+    "region"
+  ]
+}

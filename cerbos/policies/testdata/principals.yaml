@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=https://api.cerbos.dev/latest/cerbos/policy/v1/TestFixture/Principals.schema.json
+principals:
+  sally:
+    id: sally
+    roles:
+      - USER
+    attr:
+      department: SALES
+      region: EMEA
+      organizations:
+        - "org1"
+
+  sydney:
+    id: sydney
+    roles:
+      - USER
+    attr:
+      department: SALES
+      region: NA
+      organizations:
+        - "org1"
+
+  mark:
+    id: mark
+    roles:
+      - USER
+      - MANAGER
+    attr:
+      department: SALES
+      region: EMEA
+      organizations:
+        - "org1"
+
+  simon:
+    id: simon
+    roles:
+      - USER
+      - MANAGER
+    attr:
+      department: SALES
+      region: NA
+      organizations:
+        - "org1"
+
+  finance_manager:
+    id: finance_manager
+    roles:
+      - USER
+      - MANAGER
+    attr:
+      department: FINANCE
+      region: EMEA
+      organizations:
+        - "org1"
+
+  admin_principal:
+    id: admin_principal
+    roles:
+      - ADMIN
+    attr:
+      department: IT
+      region: EMEA
+      organizations:
+        - "org1"
+
+  expenses_service:
+    id: expenses_service
+    roles:
+      - SERVICE
+    attr:
+      serviceId: expenses-service
+      valid: true
+      trustDomain: spiffe://cerbfinance.dev

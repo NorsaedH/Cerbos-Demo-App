@@ -1,0 +1,247 @@
+openapi: 3.0.0
+info:
+  title: Expense Management API
+  version: 1.0.0
+
+paths:
+  /expenses:
+    get:
+      summary: List all expenses
+      responses:
+        "200":
+          description: List of expenses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Expense"
+
+    post:
+      summary: Create new expense
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExpenseInput"
+      responses:
+        "200":
+          description: Created expense
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Expense"
+        "401":
+          description: Unauthorized
+
+  /expenses/{id}:
+    get:
+      summary: Get expense by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Expense with permissions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  expense:
+                    $ref: "#/components/schemas/Expense"
+                  permissions:
+                    $ref: "#/components/schemas/Permissions"
+        "404":
+          description: Expense not found
+        "401":
+          description: Unauthorized
+
+    patch:
+      summary: Update expense
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExpenseInput"
+      responses:
+        "200":
+          description: Updated expense
+        "401":
+          description: Unauthorized
+        "404":
+          description: Expense not found
+
+    delete:
+      summary: Delete expense
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Expense deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        "401":
+          description: Unauthorized
+        "404":
+          description: Expense not found
+
+  /expenses/{id}/approve:
+    post:
+      summary: Approve expense
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Approved expense
+        "401":
+          description: Unauthorized
+        "404":
+          description: Expense not found
+
+  /expenses/{id}/reject:
+    post:
+      summary: Reject expense
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Rejected expense
+        "401":
+          description: Unauthorized
+        "404":
+          description: Expense not found
+
+  /me:
+    get:
+      summary: Get current user info
+      responses:
+        "200":
+          description: Current user information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: "#/components/schemas/User"
+
+  /chat:
+    get:
+      summary: Query the chat system
+      parameters:
+        - name: question
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Chat response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+
+components:
+  schemas:
+    Expense:
+      type: object
+      properties:
+        id:
+          type: string
+        vendor:
+          type: string
+        region:
+          type: string
+        amount:
+          type: number
+        status:
+          type: string
+          enum: [OPEN, APPROVED, REJECTED]
+        owner:
+          $ref: "#/components/schemas/User"
+        approvedBy:
+          $ref: "#/components/schemas/User"
+        createdAt:
+          type: string
+          format: date-time
+
+    ExpenseInput:
+      type: object
+      properties:
+        vendor:
+          type: string
+        region:
+          type: string
+        amount:
+          type: number
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        attributes:
+          type: object
+          properties:
+            department:
+              type: string
+            region:
+              type: string
+            name:
+              type: string
+
+    Permissions:
+      type: object
+      properties:
+        canViewApprover:
+          type: boolean
+        canView:
+          type: boolean
+        canEdit:
+          type: boolean
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - bearerAuth: []

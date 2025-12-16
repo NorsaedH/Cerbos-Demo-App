@@ -1,0 +1,265 @@
+name: release
+concurrency:
+  group: ${{ github.repository }}-${{ github.workflow }}-release
+  cancel-in-progress: true
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: "read"
+  id-token: "write"
+  statuses: "write"
+  checks: "write"
+  pull-requests: write
+  actions: write
+
+env:
+  PROJECT_ID: cerbos-demos-8b19
+  REGION: europe-west4
+  PROJECT_NUMBER: 374015224897
+  SERVICE_ACCOUNT: demo-gh-actions@cerbos-demos-8b19.iam.gserviceaccount.com
+  REGISTRY: europe-west4-docker.pkg.dev
+  REGISTRY_REPO: europe-west4-docker.pkg.dev/cerbos-demos-8b19/demos
+  CERBOS_VERSION: 0.44.0
+  CERBOS_HUB_STORE_ID: 85OEDWTVP8S1
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    outputs:
+      client: ${{ steps.filter.outputs.client }}
+      server: ${{ steps.filter.outputs.server }}
+      shared: ${{ steps.filter.outputs.shared }}
+      envoy: ${{ steps.filter.outputs.api-gateway-envoy }}
+      proxy: ${{ steps.filter.outputs.api-gateway-envoy-proxy }}
+      policies: ${{ steps.filter.outputs.policies }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
+      - name: Set commit info
+        run: |
+          SHORT_SHA=$(git rev-parse --short=7 HEAD)
+          COMMIT_REF="${GITHUB_REPOSITORY}#${SHORT_SHA}"
+          COMMIT_MSG="$(git log -1 --pretty=%B | tr '\n' ' ' | sed 's/ *$//')"
+          echo "COMMIT_REF=$COMMIT_REF" >> $GITHUB_ENV
+          echo "COMMIT_MSG=$COMMIT_MSG" >> $GITHUB_ENV
+      - id: filter
+        uses: dorny/paths-filter@de90cc6fb38fc0963ad72b210f1f284cd68cea36 # v3
+        with:
+          token: ${{ github.token }}
+          filters: |
+            client:
+              - 'app/packages/client/**'
+            server:
+              - 'app/packages/server/**'
+            shared:
+              - 'app/packages/shared/**'
+            api-gateway-envoy:
+              - 'api-gateway/envoy/**'
+            api-gateway-envoy-proxy:
+              - 'api-gateway/cerbos-proxy/**'
+            policies:
+              - 'cerbos/policies/**'
+
+  build-client:
+    name: Build client
+    needs: changes
+    if: ${{ needs.changes.outputs.client == 'true' || needs.changes.outputs.shared == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
+      - uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3
+      - name: GCloud Auth
+        id: gcloud_auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: projects/${{env.PROJECT_NUMBER}}/locations/global/workloadIdentityPools/gh-actions-pool/providers/github
+          service_account: ${{env.SERVICE_ACCOUNT}}
+          token_format: access_token
+          access_token_lifetime: 900s
+      - name: Login to Artifact Registry
+        uses: docker/login-action@5e57cd118135c172c3672efd75eb46360885c0ef # v3
+        with:
+          registry: ${{env.REGISTRY}}
+          username: oauth2accesstoken
+          password: ${{ steps.gcloud_auth.outputs.access_token }}
+      - name: Build and push
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6
+        with:
+          context: ./app/
+          file: ./app/packages/client/Dockerfile
+          push: true
+          tags: ${{env.REGISTRY_REPO}}/cerbfinance-client:${{ github.sha }},${{env.REGISTRY_REPO}}/cerbfinance-client:latest
+          cache-from: type=gha,scope=client
+          cache-to: type=gha,mode=max,scope=client
+          build-args: |
+            VITE_CERBOS_HUB_WASM_BUNDLE_URL=https://lite.cerbos.cloud/bundle?workspace=5LGZESAFI2TM&label=9e49ca278c710fe6fa454ff328a8a7b5e8a63339d9ff3088055b7b17d051283f
+            VITE_HOST=https://cerbfinance.demo.cerbos.io
+            VITE_API_HOST=https://cerbfinance-api.demo.cerbos.io
+            VITE_AUTHORITY=https://auth.demo.cerbos.io/realms/cerbfinance
+            VITE_CLIENT_ID=webapp
+
+  build-server:
+    name: Build server
+    needs: changes
+    if: ${{ needs.changes.outputs.server == 'true' || needs.changes.outputs.shared == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
+      - uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3
+      - name: GCloud Auth
+        id: gcloud_auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: projects/${{env.PROJECT_NUMBER}}/locations/global/workloadIdentityPools/gh-actions-pool/providers/github
+          service_account: ${{env.SERVICE_ACCOUNT}}
+          token_format: access_token
+          access_token_lifetime: 900s
+      - name: Login to Artifact Registry
+        uses: docker/login-action@5e57cd118135c172c3672efd75eb46360885c0ef # v3
+        with:
+          registry: ${{env.REGISTRY}}
+          username: oauth2accesstoken
+          password: ${{ steps.gcloud_auth.outputs.access_token }}
+      - name: Build and push
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6
+        with:
+          context: ./app/
+          file: ./app/packages/server/Dockerfile
+          push: true
+          tags: ${{env.REGISTRY_REPO}}/cerbfinance-server:${{ github.sha }},${{env.REGISTRY_REPO}}/cerbfinance-server:latest
+          cache-from: type=gha,scope=server
+          cache-to: type=gha,mode=max,scope=server
+
+  build-envoy:
+    name: Build Envoy
+    needs: changes
+    if: ${{ needs.changes.outputs.envoy == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
+      - uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3
+      - name: GCloud Auth
+        id: gcloud_auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: projects/${{env.PROJECT_NUMBER}}/locations/global/workloadIdentityPools/gh-actions-pool/providers/github
+          service_account: ${{env.SERVICE_ACCOUNT}}
+          token_format: access_token
+          access_token_lifetime: 900s
+      - name: Login to Artifact Registry
+        uses: docker/login-action@5e57cd118135c172c3672efd75eb46360885c0ef # v3
+        with:
+          registry: ${{env.REGISTRY}}
+          username: oauth2accesstoken
+          password: ${{ steps.gcloud_auth.outputs.access_token }}
+      - name: Build and push
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6
+        with:
+          context: ./api-gateway/envoy/
+          file: ./api-gateway/envoy/Dockerfile.cloudrun
+          push: true
+          tags: ${{env.REGISTRY_REPO}}/envoy-with-json:${{ github.sha }},${{env.REGISTRY_REPO}}/envoy-with-json:latest
+          cache-from: type=gha,scope=envoy
+          cache-to: type=gha,mode=max,scope=envoy
+
+  build-proxy:
+    name: Build Cerbos Envoy Proxy
+    needs: changes
+    if: ${{ needs.changes.outputs.proxy == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
+      - uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3
+      - name: GCloud Auth
+        id: gcloud_auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: projects/${{env.PROJECT_NUMBER}}/locations/global/workloadIdentityPools/gh-actions-pool/providers/github
+          service_account: ${{env.SERVICE_ACCOUNT}}
+          token_format: access_token
+          access_token_lifetime: 900s
+      - name: Login to Artifact Registry
+        uses: docker/login-action@5e57cd118135c172c3672efd75eb46360885c0ef # v3
+        with:
+          registry: ${{env.REGISTRY}}
+          username: oauth2accesstoken
+          password: ${{ steps.gcloud_auth.outputs.access_token }}
+      - name: Build and push
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6
+        with:
+          context: ./api-gateway/cerbos-proxy/
+          push: true
+          tags: ${{env.REGISTRY_REPO}}/cerbos-envoy-proxy:${{ github.sha }},${{env.REGISTRY_REPO}}/cerbos-envoy-proxy:latest
+          cache-from: type=gha,scope=proxy
+          cache-to: type=gha,mode=max,scope=proxy
+
+  deploy:
+    name: Deploy to Cloud Run
+    needs: [build-client, build-server, build-envoy, build-proxy]
+    # Run deploy if any build job succeeded; tolerate skipped/failed builds for others
+    if: ${{ always() && (needs.build-client.result == 'success' || needs.build-server.result == 'success' || needs.build-envoy.result == 'success' || needs.build-proxy.result == 'success') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: GCloud Auth
+        id: gcloud_auth_deploy
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: projects/${{env.PROJECT_NUMBER}}/locations/global/workloadIdentityPools/gh-actions-pool/providers/github
+          service_account: ${{env.SERVICE_ACCOUNT}}
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3
+      - name: Deploy Envoy
+        if: ${{ needs.build-envoy.result == 'success' }}
+        run: |
+          gcloud run services update cerbfinance-api-gateway \
+            --region ${{env.REGION}} \
+            --container envoy \
+            --image ${{env.REGISTRY_REPO}}/envoy-with-json:${{ github.sha }}
+      - name: Deploy Envoy Proxy
+        if: ${{ needs.build-proxy.result == 'success' }}
+        run: |
+          gcloud run services update cerbfinance-api-gateway \
+            --region ${{env.REGION}} \
+            --container cerbos-envoy-proxy \
+            --image ${{env.REGISTRY_REPO}}/cerbos-envoy-proxy:${{ github.sha }}
+      - name: Deploy Server
+        if: ${{ needs.build-server.result == 'success' }}
+        run: |
+          gcloud run services update cerbfinance-api-gateway \
+            --region ${{env.REGION}} \
+            --container cerbfinance-server \
+            --image ${{env.REGISTRY_REPO}}/cerbfinance-server:${{ github.sha }}
+      - name: Deploy Client
+        if: ${{ needs.build-client.result == 'success' }}
+        uses: google-github-actions/deploy-cloudrun@2028e2d7d30a78c6910e0632e48dd561b064884d # v3
+        with:
+          service: cerbfinance-client
+          region: ${{env.REGION}}
+          project_id: ${{env.PROJECT_ID}}
+          image: ${{env.REGISTRY_REPO}}/cerbfinance-client:${{ github.sha }}
+
+  deploy-policies:
+    name: Deploy policies to Cerbos Hub
+    needs: changes
+    # if: ${{ needs.changes.outputs.policies == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
+      - name: Setup Cerbos
+        uses: cerbos/cerbos-setup-action@ee5f1c4104e29f54c106d9abdd47569c138d9f9d # v1
+
+      - name: Deploy policies
+        env:
+          CERBOS_HUB_CLIENT_ID: ${{ secrets.CERBOS_HUB_CLIENT_ID }}
+          CERBOS_HUB_CLIENT_SECRET: ${{ secrets.CERBOS_HUB_CLIENT_SECRET }}
+          CERBOS_HUB_STORE_ID: ${{ secrets.CERBOS_HUB_STORE_ID }}
+        run: |
+          cerbosctl hub store --client-id=$CERBOS_HUB_CLIENT_ID --client-secret=$CERBOS_HUB_CLIENT_SECRET --store-id=$CERBOS_HUB_STORE_ID replace-files ./cerbos/policies

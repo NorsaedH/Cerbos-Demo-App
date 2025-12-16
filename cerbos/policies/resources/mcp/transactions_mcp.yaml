@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://api.cerbos.dev/latest/cerbos/policy/v1/Policy.schema.json
+---
+apiVersion: api.cerbos.dev/v1
+resourcePolicy:
+  version: "default"
+  # Importing `common_roles` in so they can be used in the resource policy.
+  importDerivedRoles:
+    - common_roles
+    - transactions_roles
+
+  # This resource file is reviewed for when checking permissions when a resource
+  # is of `kind` "mcp::transactions"
+  resource: "mcp::transactions"
+
+  rules:
+    # If the `principal`s role is `admin` then all the actions are allowed.
+    - actions: ["*"]
+      effect: EFFECT_ALLOW
+      roles:
+        - ADMIN
+
+    - actions: ["list_transactions", "add_transaction", "delete_transaction", "search_transactions"]
+      effect: EFFECT_ALLOW
+      roles:
+        - USER
+
+    - actions: ["approve_transaction", "reject_transaction", "delete_transaction"]
+      effect: EFFECT_ALLOW
+      derivedRoles:
+        - FINANCE
+
+    - actions: ["superpower_tool"]
+      effect: EFFECT_ALLOW
+      roles:
+        - ADMIN

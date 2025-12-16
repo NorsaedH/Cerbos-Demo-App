@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://api.cerbos.dev/latest/cerbos/policy/v1/TestFixture/Resources.schema.json
+resources:
+  api_route_get:
+    id: api_route_get
+    kind: gateway::route
+    scope: org1
+    attr:
+      method: GET
+      path: /api/v1/expenses
+      service: expenses-service
+
+  api_route_post:
+    id: api_route_post
+    kind: gateway::route
+    scope: org1
+    attr:
+      method: POST
+      path: /api/v1/expenses
+      service: expenses-service

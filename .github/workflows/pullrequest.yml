@@ -1,0 +1,119 @@
+name: pullrequest
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+
+permissions:
+  contents: "read"
+  id-token: "write"
+  statuses: "write"
+  checks: "write"
+  pull-requests: write
+  actions: write
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    outputs:
+      client: ${{ steps.filter.outputs.client }}
+      server: ${{ steps.filter.outputs.server }}
+      shared: ${{ steps.filter.outputs.shared }}
+      envoy: ${{ steps.filter.outputs.api-gateway-envoy }}
+      proxy: ${{ steps.filter.outputs.api-gateway-envoy-proxy }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
+      - id: filter
+        uses: dorny/paths-filter@de90cc6fb38fc0963ad72b210f1f284cd68cea36 # v3
+        with:
+          token: ${{ github.token }}
+          filters: |
+            client:
+              - 'app/packages/client/**'
+            server:
+              - 'app/packages/server/**'
+            shared:
+              - 'app/packages/shared/**'
+            api-gateway-envoy:
+              - 'api-gateway/envoy/**'
+            api-gateway-envoy-proxy:
+              - 'api-gateway/cerbos-proxy/**'
+
+  build-client:
+    name: Build client
+    needs: changes
+    if: ${{ !github.event.pull_request.draft && (needs.changes.outputs.client == 'true' || needs.changes.outputs.shared == 'true') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
+      - uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3
+      - uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6
+        with:
+          context: ./app/
+          file: ./app/packages/client/Dockerfile
+          push: false
+          cache-from: type=gha,scope=client
+          cache-to: type=gha,mode=max,scope=client
+          build-args: |
+            VITE_CERBOS_HUB_WASM_BUNDLE_URL=https://lite.cerbos.cloud/bundle?workspace=5LGZESAFI2TM&label=9e49ca278c710fe6fa454ff328a8a7b5e8a63339d9ff3088055b7b17d051283f
+            VITE_HOST=https://cerbfinance.demo.cerbos.io
+            VITE_API_HOST=https://cerbfinance-api.demo.cerbos.io
+            VITE_AUTHORITY=https://auth.demo.cerbos.io/realms/cerbfinance
+            VITE_CLIENT_ID=webapp
+
+  build-server:
+    name: Build server
+    needs: changes
+    if: ${{ !github.event.pull_request.draft && (needs.changes.outputs.server == 'true' || needs.changes.outputs.shared == 'true') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
+      - uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3
+      - uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6
+        with:
+          context: ./app/
+          file: ./app/packages/server/Dockerfile
+          push: false
+          cache-from: type=gha,scope=server
+          cache-to: type=gha,mode=max,scope=server
+
+  build-envoy:
+    name: Build Envoy
+    needs: changes
+    if: ${{ !github.event.pull_request.draft && needs.changes.outputs.envoy == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
+      - uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3
+      - uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6
+        with:
+          context: ./api-gateway/envoy/
+          file: ./api-gateway/envoy/Dockerfile.cloudrun
+          push: false
+          cache-from: type=gha,scope=envoy
+          cache-to: type=gha,mode=max,scope=envoy
+
+  build-proxy:
+    name: Build Cerbos Envoy Proxy
+    needs: changes
+    if: ${{ !github.event.pull_request.draft && needs.changes.outputs.proxy == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
+      - uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3
+      - uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6
+        with:
+          context: ./api-gateway/cerbos-proxy/
+          push: false
+          cache-from: type=gha,scope=proxy
+          cache-to: type=gha,mode=max,scope=proxy

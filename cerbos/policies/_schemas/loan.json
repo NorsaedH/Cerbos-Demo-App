@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "ownerId": {
+      "type": "string",
+      "description": "The ID of the user who owns the loan"
+    },
+    "loanType": {
+      "type": "string",
+      "description": "The type of loan"
+    },
+    "amount": {
+      "type": "number",
+      "description": "The amount of the loan"
+    },
+    "interestRate": {
+      "type": "number",
+      "description": "The interest rate of the loan"
+    },
+    "term": {
+      "type": "integer",
+      "description": "The term of the loan in months"
+    },
+    "status": {
+      "type": "string",
+      "description": "The status of the loan"
+    },
+    "region": {
+      "type": "string",
+      "description": "The region where the loan was created"
+    }
+  },
+  "required": [
+    "ownerId",
+    "loanType",
+    "amount",
+    "interestRate",
+    "term",
+    "status",
+    "region"
+  ]
+}

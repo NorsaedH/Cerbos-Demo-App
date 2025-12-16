@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=https://api.cerbos.dev/latest/cerbos/policy/v1/Policy.schema.json
+---
+apiVersion: api.cerbos.dev/v1
+metadata:
+  annotations:
+    hub.cerbos.cloud/embedded-pdp: "true"
+resourcePolicy:
+  version: "default"
+  # Importing `common_roles` in so they can be used in the resource policy.
+  importDerivedRoles:
+    - common_roles
+
+  # This resource file is reviewed for when checking permissions when a resource
+  # is of `kind` "expense:object"
+  resource: "app::users"
+  rules:
+    # If the `principal`s role is `admin` then all the actions are allowed.
+    - actions: ["view"]
+      effect: EFFECT_ALLOW
+      roles:
+        - ADMIN
+
+    - actions: ["create-role"]
+      effect: EFFECT_ALLOW
+      roles:
+        - ADMIN
+
+    - actions: ["assign-role"]
+      effect: EFFECT_ALLOW
+      roles:
+        - ADMIN

@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://api.cerbos.dev/latest/cerbos/policy/v1/Policy.schema.json
+---
+apiVersion: "api.cerbos.dev/v1"
+principalPolicy:
+  version: "default"
+  principal: "{{PRINCIPAL}}"
+  rules:
+    - resource: app::expense
+      actions:
+        - action: "*"
+          effect: EFFECT_ALLOW
+          condition:
+            match:
+              expr: now() < timestamp("{{CUTOFF}}")
+    - resource: app::entitlements
+      actions:
+        - action: "*"
+          effect: EFFECT_ALLOW
+          condition:
+            match:
+              expr: now() < timestamp("{{CUTOFF}}")

@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=https://api.cerbos.dev/latest/cerbos/policy/v1/TestFixture/Resources.schema.json
+resources:
+  claim1:
+    id: claim1
+    kind: app::claim
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-07-21T14:47:51.063Z"
+      claimType: "Medical"
+      region: EMEA
+      amount: 15000
+      incidentDate: "2022-07-20T10:00:00.000Z"
+      status: SUBMITTED
+  claim2:
+    id: claim2
+    kind: app::claim
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-09-21T12:47:51.063Z"
+      claimType: "Dental"
+      region: EMEA
+      amount: 5000
+      incidentDate: "2022-09-20T14:00:00.000Z"
+      status: APPROVED
+      approvedBy: frank
+  claim3:
+    id: claim3
+    kind: app::claim
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-09-21T14:42:51.063Z"
+      claimType: "Surgery"
+      region: EMEA
+      amount: 50000
+      incidentDate: "2022-09-21T08:00:00.000Z"
+      status: UNDER_REVIEW
+  claim4:
+    id: claim4
+    kind: app::claim
+    scope: org1
+    attr:
+      ownerId: frank
+      createdAt: "2021-10-01T10:00:00.021-05:00"
+      claimType: "Prescription"
+      region: EMEA
+      amount: 800
+      incidentDate: "2021-09-30T16:00:00.000Z"
+      status: SUBMITTED
+  claim5:
+    id: claim5
+    kind: app::claim
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-09-21T12:47:51.063Z"
+      claimType: "Vision"
+      region: EMEA
+      amount: 1200
+      incidentDate: "2022-09-20T11:00:00.000Z"
+      status: REJECTED
+      approvedBy: frank
+  over10000:
+    id: over10000
+    kind: app::claim
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-09-21T12:47:51.063Z"
+      claimType: "Surgery"
+      region: EMEA
+      amount: 15000
+      incidentDate: "2022-09-21T08:00:00.000Z"
+      status: UNDER_REVIEW
+  under10000:
+    id: under10000
+    kind: app::claim
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-09-21T12:47:51.063Z"
+      claimType: "Medical"
+      region: EMEA
+      amount: 5000
+      incidentDate: "2022-09-20T10:00:00.000Z"
+      status: UNDER_REVIEW

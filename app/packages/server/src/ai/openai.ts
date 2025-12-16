@@ -1,0 +1,4 @@
+const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
+const AI_ENABLED = !!OPENAI_API_KEY && OPENAI_API_KEY !== "";
+
+export { OPENAI_API_KEY, AI_ENABLED };

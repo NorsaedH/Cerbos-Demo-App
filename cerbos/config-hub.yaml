@@ -1,0 +1,22 @@
+server:
+  httpListenAddr: ":3592"
+  grpcListenAddr: ":3593"
+  adminAPI:
+    enabled: true
+    adminCredentials:
+      username: cerbos
+      passwordHash: JDJ5JDEwJE5HYnk4cTY3VTE1bFV1NlR2bmp3ME9QOXdXQXFROGtBb2lWREdEY2xXbzR6WnoxYWtSNWNDCgo=
+
+audit:
+  enabled: true
+  backend: hub
+  accessLogsEnabled: true
+  decisionLogsEnabled: true
+  hub:
+    storagePath: "/tmp"
+
+engine:
+  lenientScopeSearch: true
+
+schema:
+  enforcement: warn

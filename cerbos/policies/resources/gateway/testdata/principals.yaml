@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=https://api.cerbos.dev/latest/cerbos/policy/v1/TestFixture/Principals.schema.json
+principals:
+  user_principal:
+    id: user_principal
+    roles:
+      - USER
+    attr:
+      department: SALES
+      region: EMEA
+
+  manager_principal:
+    id: manager_principal
+    roles:
+      - MANAGER
+    attr:
+      department: SALES
+      region: EMEA
+
+  admin_principal:
+    id: admin_principal
+    roles:
+      - ADMIN
+    attr:
+      department: IT
+      region: EMEA
+
+  unauthorized_principal:
+    id: unauthorized_principal
+    roles:
+      - GUEST
+    attr:
+      department: EXTERNAL
+      region: UNKNOWN

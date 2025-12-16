@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=https://api.cerbos.dev/latest/cerbos/policy/v1/TestFixture/Resources.schema.json
+resources:
+  loan1:
+    id: loan1
+    kind: app::loan
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-07-21T14:47:51.063Z"
+      loanType: "Personal Loan"
+      region: EMEA
+      amount: 25000
+      interestRate: 8.5
+      term: 24
+      status: PENDING
+  loan2:
+    id: loan2
+    kind: app::loan
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-09-21T12:47:51.063Z"
+      loanType: "Mortgage"
+      region: EMEA
+      amount: 300000
+      interestRate: 4.2
+      term: 360
+      status: APPROVED
+      approvedBy: frank
+  loan3:
+    id: loan3
+    kind: app::loan
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-09-21T14:42:51.063Z"
+      loanType: "Business Loan"
+      region: EMEA
+      amount: 75000
+      interestRate: 6.8
+      term: 60
+      status: PENDING
+  loan4:
+    id: loan4
+    kind: app::loan
+    scope: org1
+    attr:
+      ownerId: frank
+      createdAt: "2021-10-01T10:00:00.021-05:00"
+      loanType: "Car Loan"
+      region: EMEA
+      amount: 35000
+      interestRate: 5.5
+      term: 48
+      status: PENDING
+  loan5:
+    id: loan5
+    kind: app::loan
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-09-21T12:47:51.063Z"
+      loanType: "Student Loan"
+      region: EMEA
+      amount: 15000
+      interestRate: 3.5
+      term: 120
+      status: REJECTED
+      approvedBy: frank
+  over10000:
+    id: over10000
+    kind: app::loan
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-09-21T12:47:51.063Z"
+      loanType: "Business Loan"
+      region: EMEA
+      amount: 15000
+      interestRate: 6.8
+      term: 60
+      status: PENDING
+  under10000:
+    id: under10000
+    kind: app::loan
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-09-21T12:47:51.063Z"
+      loanType: "Personal Loan"
+      region: EMEA
+      amount: 5000
+      interestRate: 8.5
+      term: 24
+      status: PENDING

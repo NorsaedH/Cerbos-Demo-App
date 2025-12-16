@@ -1,0 +1,111 @@
+generator client {
+  provider      = "prisma-client"
+  output        = "../src/generated/prisma"
+  binaryTargets = ["native", "linux-arm64-openssl-3.0.x", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                  String        @id @default(cuid())
+  name                String
+  expenseApprover     Expense[]     @relation("approverRelation")
+  expenses            Expense[]     @relation("ownerRelation")
+  loanApprover        Loan[]        @relation("loanApproverRelation")
+  loans               Loan[]        @relation("loanOwnerRelation")
+  claimApprover       Claim[]       @relation("claimApproverRelation")
+  claims              Claim[]       @relation("claimOwnerRelation")
+  patientApprover     Patient[]     @relation("patientApproverRelation")
+  patients            Patient[]     @relation("patientOwnerRelation")
+  transactionApprover Transaction[] @relation("transactionApproverRelation")
+  transactions        Transaction[] @relation("transactionOwnerRelation")
+}
+
+model Expense {
+  id           String   @id @default(cuid())
+  ownerId      String
+  createdAt    DateTime @default(now())
+  vendor       String
+  region       String
+  amount       Float
+  status       String
+  approvedById String?
+  scope        String
+  approvedBy   User?    @relation("approverRelation", fields: [approvedById], references: [id])
+  owner        User     @relation("ownerRelation", fields: [ownerId], references: [id])
+}
+
+model Loan {
+  id           String   @id @default(cuid())
+  ownerId      String
+  createdAt    DateTime @default(now())
+  loanType     String
+  amount       Float
+  interestRate Float
+  term         Int
+  status       String
+  approvedById String?
+  region       String
+  scope        String
+  approvedBy   User?    @relation("loanApproverRelation", fields: [approvedById], references: [id])
+  owner        User     @relation("loanOwnerRelation", fields: [ownerId], references: [id])
+}
+
+model Claim {
+  id           String   @id @default(cuid())
+  ownerId      String
+  createdAt    DateTime @default(now())
+  claimType    String
+  amount       Float
+  incidentDate DateTime
+  status       String
+  approvedById String?
+  region       String
+  scope        String
+  approvedBy   User?    @relation("claimApproverRelation", fields: [approvedById], references: [id])
+  owner        User     @relation("claimOwnerRelation", fields: [ownerId], references: [id])
+}
+
+model Patient {
+  id               String    @id @default(cuid())
+  ownerId          String
+  createdAt        DateTime  @default(now())
+  patientName      String
+  patientId        String
+  dateOfBirth      DateTime
+  gender           String
+  phoneNumber      String
+  email            String
+  address          String
+  status           String
+  assignedDoctor   String
+  hospital         String
+  medicalCondition String
+  admissionDate    DateTime?
+  approvedById     String?
+  region           String
+  scope            String
+  approvedBy       User?     @relation("patientApproverRelation", fields: [approvedById], references: [id])
+  owner            User      @relation("patientOwnerRelation", fields: [ownerId], references: [id])
+}
+
+model Transaction {
+  id              String   @id @default(cuid())
+  ownerId         String
+  createdAt       DateTime @default(now())
+  transactionType String
+  amount          Float
+  currency        String
+  description     String
+  accountFrom     String
+  accountTo       String
+  status          String
+  reference       String
+  approvedById    String?
+  region          String
+  scope           String
+  approvedBy      User?    @relation("transactionApproverRelation", fields: [approvedById], references: [id])
+  owner           User     @relation("transactionOwnerRelation", fields: [ownerId], references: [id])
+}

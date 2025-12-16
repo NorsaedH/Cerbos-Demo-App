@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "vendor": {
+      "type": "string",
+      "description": "The vendor for the expense"
+    },
+    "region": {
+      "type": "string",
+      "description": "The region where the expense was incurred"
+    },
+    "amount": {
+      "type": "number",
+      "description": "The amount of the expense"
+    },
+    "status": {
+      "type": "string",
+      "description": "The status of the expense"
+    },
+    "ownerId": {
+      "type": "string",
+      "description": "The ID of the user who owns the expense"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The date and time when the expense was created"
+    },
+    "approvedBy": {
+      "type": ["string", "null"],
+      "description": "The ID of the user who approved the expense"
+    }
+  },
+  "required": ["vendor", "region", "amount", "status", "ownerId", "createdAt"]
+}

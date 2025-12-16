@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "ownerId": {
+      "type": "string",
+      "description": "The ID of the user who owns the claim"
+    },
+    "claimType": {
+      "type": "string",
+      "description": "The type of claim",
+      "enum": [
+        "Medical",
+        "Dental",
+        "Vision",
+        "Surgery",
+        "Prescription",
+        "Emergency",
+        "Preventive"
+      ]
+    },
+    "amount": {
+      "type": "number",
+      "description": "The claim amount"
+    },
+    "incidentDate": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The date and time of the incident"
+    },
+    "status": {
+      "type": "string",
+      "description": "The status of the claim",
+      "enum": [
+        "SUBMITTED",
+        "UNDER_REVIEW",
+        "APPROVED",
+        "REJECTED",
+        "PENDING",
+        "PAID"
+      ]
+    },
+    "region": {
+      "type": "string",
+      "description": "The region where the claim was submitted"
+    }
+  },
+  "required": [
+    "ownerId",
+    "claimType",
+    "amount",
+    "incidentDate",
+    "status",
+    "region"
+  ]
+}

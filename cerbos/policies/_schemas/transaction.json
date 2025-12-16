@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "ownerId": {
+      "type": "string",
+      "description": "The ID of the user who owns the transaction"
+    },
+    "transactionType": {
+      "type": "string",
+      "description": "The type of transaction",
+      "enum": ["TRANSFER", "PAYMENT", "WITHDRAWAL", "DEPOSIT", "REFUND"]
+    },
+    "amount": {
+      "type": "number",
+      "description": "The transaction amount"
+    },
+    "currency": {
+      "type": "string",
+      "description": "The currency code",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "description": {
+      "type": "string",
+      "description": "Description of the transaction"
+    },
+    "status": {
+      "type": "string",
+      "description": "The status of the transaction",
+      "enum": ["PENDING", "COMPLETED", "FAILED", "CANCELLED", "PROCESSING"]
+    },
+    "region": {
+      "type": "string",
+      "description": "The region where the transaction was initiated"
+    }
+  },
+  "required": [
+    "ownerId",
+    "transactionType",
+    "amount",
+    "currency",
+    "description",
+    "status",
+    "region"
+  ]
+}

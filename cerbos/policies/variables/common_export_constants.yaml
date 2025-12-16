@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://api.cerbos.dev/latest/cerbos/policy/v1/Policy.schema.json
+---
+apiVersion: api.cerbos.dev/v1
+description: Common constants used within the Apatr app
+exportConstants:
+  name: common_export_constants
+  definitions:
+    label: latest
+    teams:
+      - red
+      - blue
+    lookup:
+      red: 9001
+      blue: 0

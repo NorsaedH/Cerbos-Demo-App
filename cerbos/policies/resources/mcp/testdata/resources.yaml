@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://api.cerbos.dev/latest/cerbos/policy/v1/TestFixture/Resources.schema.json
+resources:
+  expense_data_low:
+    id: expense_data_low
+    kind: mcp::expenses
+    scope: org1
+    attr:
+      amount: 1000
+      sensitivity: low
+      dataType: expenses
+      aiOperation: query
+      requires_approval: false
+
+  expense_data_high:
+    id: expense_data_high
+    kind: mcp::expenses
+    scope: org1
+    attr:
+      amount: 25000
+      sensitivity: medium
+      dataType: expenses
+      aiOperation: analysis
+      requires_approval: true
+
+  sensitive_expense_data:
+    id: sensitive_expense_data
+    kind: mcp::expenses
+    scope: org1
+    attr:
+      amount: 50000
+      sensitivity: high
+      dataType: expenses
+      aiOperation: reporting
+      requires_approval: true
+      confidential: true

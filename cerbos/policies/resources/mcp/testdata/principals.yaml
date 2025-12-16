@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://api.cerbos.dev/latest/cerbos/policy/v1/TestFixture/Principals.schema.json
+principals:
+  user_principal:
+    id: user_principal
+    roles:
+      - USER
+    attr:
+      department: SALES
+      region: EMEA
+      organizations:
+        - "org1"
+
+  manager_principal:
+    id: manager_principal
+    roles:
+      - USER
+      - MANAGER
+    attr:
+      department: SALES
+      region: EMEA
+      organizations:
+        - "org1"
+
+  admin_principal:
+    id: admin_principal
+    roles:
+      - ADMIN
+    attr:
+      department: IT
+      region: EMEA
+      organizations:
+        - "org1"
+
+  finance_user:
+    id: finance_user
+    roles:
+      - USER
+    attr:
+      department: FINANCE
+      region: EMEA
+      organizations:
+        - "org1"
+
+  finance_manager:
+    id: finance_manager
+    roles:
+      - USER
+      - MANAGER
+    attr:
+      department: FINANCE
+      region: EMEA
+      organizations:
+        - "org1"
+
+  finance_team_member:
+    id: finance_team_member
+    roles:
+      - USER
+    attr:
+      department: FINANCE
+      region: EMEA
+      organizations:
+        - "org1"
+      team: FINANCE

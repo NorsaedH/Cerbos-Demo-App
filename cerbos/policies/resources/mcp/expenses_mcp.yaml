@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=https://api.cerbos.dev/latest/cerbos/policy/v1/Policy.schema.json
+---
+apiVersion: api.cerbos.dev/v1
+resourcePolicy:
+  version: "default"
+  # Importing `common_roles` in so they can be used in the resource policy.
+  importDerivedRoles:
+    - common_roles
+    - expenses_roles
+
+  # This resource file is reviewed for when checking permissions when a resource
+  # is of `kind` "expense:object"
+  resource: "mcp::expenses"
+
+  rules:
+    # All roles can call the `whoami` tool
+    - actions: ["whoami"]
+      effect: EFFECT_ALLOW
+      roles:
+        - "*"
+
+    # If the `principal`s role is `admin` then all the actions are allowed.
+    - actions: ["*"]
+      effect: EFFECT_ALLOW
+      roles:
+        - ADMIN
+
+    # Finance managers can approve, reject, and delete expenses.
+    - actions: ["approve_expense", "reject_expense", "delete_expense"]
+      effect: EFFECT_ALLOW
+      roles:
+        - MANAGER
+      condition:
+        match:
+          expr: request.principal.attr.department == "FINANCE"
+
+    # Users can add expenses, list expenses, and view their own expenses.
+    - actions: ["list_expenses", "add_expense", "search_expenses"]
+      effect: EFFECT_ALLOW
+      roles:
+        - USER
+
+    - actions: ["delete_expense"]
+      effect: EFFECT_ALLOW
+      roles:
+        - USER
+      condition:
+        match:
+          expr: request.principal.attr.department == "SALES"

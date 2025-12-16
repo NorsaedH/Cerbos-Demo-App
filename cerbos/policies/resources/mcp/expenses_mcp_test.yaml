@@ -1,0 +1,242 @@
+# yaml-language-server: $schema=https://api.cerbos.dev/latest/cerbos/policy/v1/TestSuite.schema.json
+
+name: MCP Expenses test suite
+description: Tests for verifying the MCP expenses resource policy for AI/LLM authorization
+options:
+  now: "2022-09-21T14:51:03.741Z"
+  lenientScopeSearch: true
+
+tests:
+  # - name: User Role AI Operations
+  #   input:
+  #     principals:
+  #       # - user_principal
+  #       # - manager_principal
+  #       - finance_user
+  #     resources:
+  #       - expense_data_low
+  #       - expense_data_high
+  #       - sensitive_expense_data
+  #     actions:
+  #       - list_expenses
+  #       - add_expense
+  #       - delete_expense
+  #       - approve_expense
+  #       - reject_expense
+  #       - superpower_tool
+
+  #   expected:
+  #     # - principal: user_principal
+  #     #   resource: expense_data_low
+  #     #   actions:
+  #     #     list_expenses: EFFECT_ALLOW
+  #     #     add_expense: EFFECT_ALLOW
+  #     #     delete_expense: EFFECT_DENY
+  #     #     approve_expense: EFFECT_DENY
+  #     #     reject_expense: EFFECT_DENY
+  #     #     superpower_tool: EFFECT_DENY
+
+  #     # - principal: user_principal
+  #     #   resource: expense_data_high
+  #     #   actions:
+  #     #     list_expenses: EFFECT_ALLOW
+  #     #     add_expense: EFFECT_ALLOW
+  #     #     delete_expense: EFFECT_DENY
+  #     #     approve_expense: EFFECT_DENY
+  #     #     reject_expense: EFFECT_DENY
+  #     #     superpower_tool: EFFECT_DENY
+
+  #     # - principal: user_principal
+  #     #   resource: sensitive_expense_data
+  #     #   actions:
+  #     #     list_expenses: EFFECT_ALLOW
+  #     #     add_expense: EFFECT_ALLOW
+  #     #     delete_expense: EFFECT_DENY
+  #     #     approve_expense: EFFECT_DENY
+  #     #     reject_expense: EFFECT_DENY
+  #     #     superpower_tool: EFFECT_DENY
+
+  #     # - principal: manager_principal
+  #     #   resource: expense_data_low
+  #     #   actions:
+  #     #     list_expenses: EFFECT_ALLOW
+  #     #     add_expense: EFFECT_ALLOW
+  #     #     delete_expense: EFFECT_DENY
+  #     #     approve_expense: EFFECT_DENY
+  #     #     reject_expense: EFFECT_DENY
+  #     #     superpower_tool: EFFECT_DENY
+
+  #     # - principal: manager_principal
+  #     #   resource: expense_data_high
+  #     #   actions:
+  #     #     list_expenses: EFFECT_ALLOW
+  #     #     add_expense: EFFECT_ALLOW
+  #     #     delete_expense: EFFECT_DENY
+  #     #     approve_expense: EFFECT_DENY
+  #     #     reject_expense: EFFECT_DENY
+  #     #     superpower_tool: EFFECT_DENY
+
+  #     # - principal: manager_principal
+  #     #   resource: sensitive_expense_data
+  #     #   actions:
+  #     #     list_expenses: EFFECT_ALLOW
+  #     #     add_expense: EFFECT_ALLOW
+  #     #     delete_expense: EFFECT_DENY
+  #     #     approve_expense: EFFECT_DENY
+  #     #     reject_expense: EFFECT_DENY
+  #     #     superpower_tool: EFFECT_DENY
+
+  #     - principal: finance_user
+  #       resource: expense_data_low
+  #       actions:
+  #         list_expenses: EFFECT_ALLOW
+  #         add_expense: EFFECT_ALLOW
+  #         delete_expense: EFFECT_ALLOW
+  #         approve_expense: EFFECT_ALLOW
+  #         reject_expense: EFFECT_ALLOW
+  #         superpower_tool: EFFECT_DENY
+
+  #     - principal: finance_user
+  #       resource: expense_data_high
+  #       actions:
+  #         list_expenses: EFFECT_ALLOW
+  #         add_expense: EFFECT_ALLOW
+  #         delete_expense: EFFECT_ALLOW
+  #         approve_expense: EFFECT_ALLOW
+  #         reject_expense: EFFECT_ALLOW
+  #         superpower_tool: EFFECT_DENY
+
+  #     - principal: finance_user
+  #       resource: sensitive_expense_data
+  #       actions:
+  #         list_expenses: EFFECT_ALLOW
+  #         add_expense: EFFECT_ALLOW
+  #         delete_expense: EFFECT_ALLOW
+  #         approve_expense: EFFECT_ALLOW
+  #         reject_expense: EFFECT_ALLOW
+  #         superpower_tool: EFFECT_DENY
+
+  - name: Admin Role AI Operations
+    input:
+      principals:
+        - admin_principal
+      resources:
+        - expense_data_low
+        - expense_data_high
+        - sensitive_expense_data
+      actions:
+        - list_expenses
+        - add_expense
+        - delete_expense
+        - approve_expense
+        - reject_expense
+        - superpower_tool
+
+    expected:
+      - principal: admin_principal
+        resource: expense_data_low
+        actions:
+          list_expenses: EFFECT_ALLOW
+          add_expense: EFFECT_ALLOW
+          delete_expense: EFFECT_ALLOW
+          approve_expense: EFFECT_ALLOW
+          reject_expense: EFFECT_ALLOW
+          superpower_tool: EFFECT_ALLOW
+
+      - principal: admin_principal
+        resource: expense_data_high
+        actions:
+          list_expenses: EFFECT_ALLOW
+          add_expense: EFFECT_ALLOW
+          delete_expense: EFFECT_ALLOW
+          approve_expense: EFFECT_ALLOW
+          reject_expense: EFFECT_ALLOW
+          superpower_tool: EFFECT_ALLOW
+
+      - principal: admin_principal
+        resource: sensitive_expense_data
+        actions:
+          list_expenses: EFFECT_ALLOW
+          add_expense: EFFECT_ALLOW
+          delete_expense: EFFECT_ALLOW
+          approve_expense: EFFECT_ALLOW
+          reject_expense: EFFECT_ALLOW
+          superpower_tool: EFFECT_ALLOW
+
+  # - name: Finance Role AI Operations
+  #   input:
+  #     principals:
+  #       - finance_manager
+  #       - finance_team_member
+  #     resources:
+  #       - expense_data_low
+  #       - expense_data_high
+  #       - sensitive_expense_data
+  #     actions:
+  #       - list_expenses
+  #       - add_expense
+  #       - delete_expense
+  #       - approve_expense
+  #       - reject_expense
+  #       - superpower_tool
+
+  #   expected:
+  #     - principal: finance_manager
+  #       resource: expense_data_low
+  #       actions:
+  #         list_expenses: EFFECT_ALLOW
+  #         add_expense: EFFECT_ALLOW
+  #         delete_expense: EFFECT_ALLOW
+  #         approve_expense: EFFECT_ALLOW
+  #         reject_expense: EFFECT_ALLOW
+  #         superpower_tool: EFFECT_DENY
+
+  #     - principal: finance_manager
+  #       resource: expense_data_high
+  #       actions:
+  #         list_expenses: EFFECT_ALLOW
+  #         add_expense: EFFECT_ALLOW
+  #         delete_expense: EFFECT_ALLOW
+  #         approve_expense: EFFECT_ALLOW
+  #         reject_expense: EFFECT_ALLOW
+  #         superpower_tool: EFFECT_DENY
+
+  #     - principal: finance_manager
+  #       resource: sensitive_expense_data
+  #       actions:
+  #         list_expenses: EFFECT_ALLOW
+  #         add_expense: EFFECT_ALLOW
+  #         delete_expense: EFFECT_ALLOW
+  #         approve_expense: EFFECT_ALLOW
+  #         reject_expense: EFFECT_ALLOW
+  #         superpower_tool: EFFECT_DENY
+
+  #     - principal: finance_team_member
+  #       resource: expense_data_low
+  #       actions:
+  #         list_expenses: EFFECT_ALLOW
+  #         add_expense: EFFECT_ALLOW
+  #         delete_expense: EFFECT_ALLOW
+  #         approve_expense: EFFECT_ALLOW
+  #         reject_expense: EFFECT_ALLOW
+  #         superpower_tool: EFFECT_DENY
+
+  #     - principal: finance_team_member
+  #       resource: expense_data_high
+  #       actions:
+  #         list_expenses: EFFECT_ALLOW
+  #         add_expense: EFFECT_ALLOW
+  #         delete_expense: EFFECT_ALLOW
+  #         approve_expense: EFFECT_ALLOW
+  #         reject_expense: EFFECT_ALLOW
+  #         superpower_tool: EFFECT_DENY
+
+  #     - principal: finance_team_member
+  #       resource: sensitive_expense_data
+  #       actions:
+  #         list_expenses: EFFECT_ALLOW
+  #         add_expense: EFFECT_ALLOW
+  #         delete_expense: EFFECT_ALLOW
+  #         approve_expense: EFFECT_ALLOW
+  #         reject_expense: EFFECT_ALLOW
+  #         superpower_tool: EFFECT_DENY

@@ -1,0 +1,145 @@
+# yaml-language-server: $schema=https://api.cerbos.dev/latest/cerbos/policy/v1/TestFixture/Resources.schema.json
+resources:
+  # Cross-vertical resources
+  expense1:
+    id: expense1
+    kind: app::expense
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-07-21T14:47:51.063Z"
+      vendor: Flux Water Gear
+      region: EMEA
+      amount: 500
+      status: OPEN
+
+  loan1:
+    id: loan1
+    kind: app::loan
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-07-21T14:47:51.063Z"
+      lender: Bank Corp
+      region: EMEA
+      amount: 10000
+      status: OPEN
+      loanType: "Personal Loan"
+      interestRate: 8.5
+      term: 24
+
+  claim1:
+    id: claim1
+    kind: app::claim
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-07-21T14:47:51.063Z"
+      provider: Insurance Corp
+      region: EMEA
+      amount: 2500
+      status: SUBMITTED
+      claimType: "Medical"
+      incidentDate: "2022-07-20T10:00:00.000Z"
+
+  patient1:
+    id: patient1
+    kind: app::patient
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-07-21T14:47:51.063Z"
+      provider: Health Corp
+      region: EMEA
+      severity: routine
+      status: ACTIVE
+      patientName: "John Doe"
+      patientId: "P001"
+      medicalCondition: "ROUTINE"
+      assignedDoctor: "Dr. Smith"
+      hospital: "City Hospital"
+
+  transaction1:
+    id: transaction1
+    kind: app::transaction
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-07-21T14:47:51.063Z"
+      bank: Financial Corp
+      region: EMEA
+      amount: 5000
+      status: PENDING
+      transactionType: "TRANSFER"
+      currency: "USD"
+      description: "Monthly budget transfer"
+
+  # Multi-layer authorization chain resources
+  gateway_expense_route:
+    id: gateway_expense_route
+    kind: gateway::route
+    scope: org1
+    attr:
+      method: GET
+      path: /api/v1/expenses
+      service: expenses-service
+
+  mcp_expense_data:
+    id: mcp_expense_data
+    kind: mcp::expenses
+    scope: org1
+    attr:
+      amount: 1000
+      sensitivity: low
+      dataType: expenses
+      aiOperation: query
+      requires_approval: false
+
+  app_expense_resource:
+    id: app_expense_resource
+    kind: app::expense
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-07-21T14:47:51.063Z"
+      vendor: Test Vendor
+      region: EMEA
+      amount: 1000
+      status: OPEN
+
+  # Regional access control resources
+  emea_expense:
+    id: emea_expense
+    kind: app::expense
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-07-21T14:47:51.063Z"
+      vendor: EMEA Vendor
+      region: EMEA
+      amount: 1000
+      status: OPEN
+
+  na_expense:
+    id: na_expense
+    kind: app::expense
+    scope: org1
+    attr:
+      ownerId: sydney
+      createdAt: "2022-07-21T14:47:51.063Z"
+      vendor: NA Vendor
+      region: NA
+      amount: 1000
+      status: OPEN
+
+  global_expense:
+    id: global_expense
+    kind: app::expense
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-07-21T14:47:51.063Z"
+      vendor: Global Vendor
+      region: GLOBAL
+      amount: 1000
+      status: OPEN

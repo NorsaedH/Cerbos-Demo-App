@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=https://api.cerbos.dev/latest/cerbos/policy/v1/TestFixture/Resources.schema.json
+resources:
+  patient1:
+    id: patient1
+    kind: app::patient
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-07-21T14:47:51.063Z"
+      patientName: "John Doe"
+      patientId: "P001"
+      region: EMEA
+      medicalCondition: "ROUTINE"
+      status: ACTIVE
+      assignedDoctor: "Dr. Smith"
+      hospital: "City Hospital"
+  patient2:
+    id: patient2
+    kind: app::patient
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-09-21T12:47:51.063Z"
+      patientName: "Jane Smith"
+      patientId: "P002"
+      region: EMEA
+      medicalCondition: "ROUTINE"
+      status: ACTIVE
+      assignedDoctor: "Dr. Johnson"
+      hospital: "Regional Hospital"
+      approvedBy: frank
+  patient3:
+    id: patient3
+    kind: app::patient
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-09-21T14:42:51.063Z"
+      patientName: "Bob Wilson"
+      patientId: "P003"
+      region: EMEA
+      medicalCondition: "CRITICAL"
+      status: ACTIVE
+      assignedDoctor: "Dr. Brown"
+      hospital: "Emergency Hospital"
+  patient4:
+    id: patient4
+    kind: app::patient
+    scope: org1
+    attr:
+      ownerId: frank
+      createdAt: "2021-10-01T10:00:00.021-05:00"
+      patientName: "Alice Johnson"
+      patientId: "P004"
+      region: EMEA
+      medicalCondition: "ROUTINE"
+      status: ACTIVE
+      assignedDoctor: "Dr. Davis"
+      hospital: "Community Hospital"
+  patient5:
+    id: patient5
+    kind: app::patient
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-09-21T12:47:51.063Z"
+      patientName: "Charlie Brown"
+      patientId: "P005"
+      region: EMEA
+      medicalCondition: "ROUTINE"
+      status: DISCHARGED
+      assignedDoctor: "Dr. Wilson"
+      hospital: "Metro Hospital"
+      approvedBy: frank
+  over10000:
+    id: over10000
+    kind: app::patient
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-09-21T12:47:51.063Z"
+      patientName: "High Cost Case"
+      patientId: "P006"
+      region: EMEA
+      amount: 15000
+      medicalCondition: "ROUTINE"
+      status: ACTIVE
+      assignedDoctor: "Dr. Expensive"
+      hospital: "Premium Hospital"
+  under10000:
+    id: under10000
+    kind: app::patient
+    scope: org1
+    attr:
+      ownerId: sally
+      createdAt: "2022-09-21T12:47:51.063Z"
+      patientName: "Standard Case"
+      patientId: "P007"
+      region: EMEA
+      amount: 5000
+      medicalCondition: "ROUTINE"
+      status: ACTIVE
+      assignedDoctor: "Dr. Regular"
+      hospital: "General Hospital"

@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://api.cerbos.dev/latest/cerbos/policy/v1/Policy.schema.json
+---
+apiVersion: api.cerbos.dev/v1
+description: Common variables used within the Apatr app
+exportVariables:
+  name: common_export_variables
+  definitions:
+    flagged_resource: request.resource.attr.flagged
+    label: '"latest"' # assigning a string literal
+    teams: '["red", "blue"]' # assigning an array literal
+    lookup: '{"red": 9001, "blue": 0}' # assigning a map literal

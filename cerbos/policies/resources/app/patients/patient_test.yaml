@@ -1,0 +1,256 @@
+# yaml-language-server: $schema=https://api.cerbos.dev/latest/cerbos/policy/v1/TestSuite.schema.json
+
+name: Patients test suite
+description: Tests for verifying the patient resource policy
+options:
+  now: "2022-09-21T14:51:03.741Z"
+  lenientScopeSearch: true
+
+tests:
+  - name: Sales Roles
+    input:
+      principals:
+        - sally
+        - sydney
+      resources:
+        - patient1
+        - patient2
+        - patient3
+        - patient4
+        - patient5
+      actions:
+        - view
+        - view:approver
+        - update
+        - delete
+        - approve
+
+    expected:
+      - principal: sally
+        resource: patient1
+        actions:
+          view: EFFECT_ALLOW
+          view:approver: EFFECT_ALLOW
+          delete: EFFECT_ALLOW
+          update: EFFECT_ALLOW
+          approve: EFFECT_DENY
+
+      - principal: sally
+        resource: patient2
+        actions:
+          view: EFFECT_ALLOW
+          view:approver: EFFECT_ALLOW
+          delete: EFFECT_ALLOW
+          update: EFFECT_ALLOW
+          approve: EFFECT_DENY
+
+      - principal: sally
+        resource: patient3
+        actions:
+          view: EFFECT_ALLOW
+          view:approver: EFFECT_ALLOW
+          delete: EFFECT_ALLOW
+          update: EFFECT_ALLOW
+          approve: EFFECT_DENY
+
+      - principal: sally
+        resource: patient4
+        actions:
+          view: EFFECT_DENY
+          view:approver: EFFECT_DENY
+          delete: EFFECT_DENY
+          update: EFFECT_DENY
+          approve: EFFECT_DENY
+
+      - principal: sally
+        resource: patient5
+        actions:
+          view: EFFECT_ALLOW
+          view:approver: EFFECT_DENY
+          delete: EFFECT_DENY
+          update: EFFECT_DENY
+          approve: EFFECT_DENY
+
+      - principal: sydney
+        resource: patient1
+        actions:
+          view: EFFECT_DENY
+          view:approver: EFFECT_DENY
+          delete: EFFECT_DENY
+          update: EFFECT_DENY
+          approve: EFFECT_DENY
+
+      - principal: sydney
+        resource: patient2
+        actions:
+          view: EFFECT_DENY
+          view:approver: EFFECT_DENY
+          delete: EFFECT_DENY
+          update: EFFECT_DENY
+          approve: EFFECT_DENY
+
+      - principal: sydney
+        resource: patient3
+        actions:
+          view: EFFECT_DENY
+          view:approver: EFFECT_DENY
+          delete: EFFECT_DENY
+          update: EFFECT_DENY
+          approve: EFFECT_DENY
+
+      - principal: sydney
+        resource: patient4
+        actions:
+          view: EFFECT_DENY
+          view:approver: EFFECT_DENY
+          delete: EFFECT_DENY
+          update: EFFECT_DENY
+          approve: EFFECT_DENY
+
+      - principal: sydney
+        resource: patient5
+        actions:
+          view: EFFECT_DENY
+          view:approver: EFFECT_DENY
+          delete: EFFECT_DENY
+          update: EFFECT_DENY
+          approve: EFFECT_DENY
+
+  - name: Sales Manager Role
+    input:
+      principals:
+        - mark
+        - simon
+      resources:
+        - patient1
+        - patient2
+        - patient3
+        - patient4
+        - patient5
+      actions:
+        - view
+        - view:approver
+        - update
+        - delete
+        - approve
+    expected:
+      - principal: mark
+        resource: patient1
+        actions:
+          view: EFFECT_ALLOW
+          view:approver: EFFECT_DENY
+          delete: EFFECT_DENY
+          update: EFFECT_DENY
+          approve: EFFECT_DENY
+
+      - principal: mark
+        resource: patient2
+        actions:
+          view: EFFECT_ALLOW
+          view:approver: EFFECT_DENY
+          delete: EFFECT_DENY
+          update: EFFECT_DENY
+          approve: EFFECT_DENY
+
+      - principal: mark
+        resource: patient3
+        actions:
+          view: EFFECT_ALLOW
+          view:approver: EFFECT_DENY
+          delete: EFFECT_DENY
+          update: EFFECT_DENY
+          approve: EFFECT_DENY
+
+      - principal: mark
+        resource: patient4
+        actions:
+          view: EFFECT_ALLOW
+          view:approver: EFFECT_DENY
+          delete: EFFECT_DENY
+          update: EFFECT_DENY
+          approve: EFFECT_DENY
+
+      - principal: mark
+        resource: patient5
+        actions:
+          view: EFFECT_ALLOW
+          view:approver: EFFECT_DENY
+          delete: EFFECT_DENY
+          update: EFFECT_DENY
+          approve: EFFECT_DENY
+
+      - principal: simon
+        resource: patient1
+        actions:
+          view: EFFECT_DENY
+          view:approver: EFFECT_DENY
+          delete: EFFECT_DENY
+          update: EFFECT_DENY
+          approve: EFFECT_DENY
+
+      - principal: simon
+        resource: patient2
+        actions:
+          view: EFFECT_DENY
+          view:approver: EFFECT_DENY
+          delete: EFFECT_DENY
+          update: EFFECT_DENY
+          approve: EFFECT_DENY
+
+      - principal: simon
+        resource: patient3
+        actions:
+          view: EFFECT_DENY
+          view:approver: EFFECT_DENY
+          delete: EFFECT_DENY
+          update: EFFECT_DENY
+          approve: EFFECT_DENY
+
+      - principal: simon
+        resource: patient4
+        actions:
+          view: EFFECT_DENY
+          view:approver: EFFECT_DENY
+          delete: EFFECT_DENY
+          update: EFFECT_DENY
+          approve: EFFECT_DENY
+
+      - principal: simon
+        resource: patient5
+        actions:
+          view: EFFECT_DENY
+          view:approver: EFFECT_DENY
+          delete: EFFECT_DENY
+          update: EFFECT_DENY
+          approve: EFFECT_DENY
+
+  - name: Finance Roles
+    input:
+      principals:
+        - finance_team
+        - finance_manager
+      resources:
+        - over10000
+        - under10000
+      actions:
+        - approve
+    expected:
+      - principal: finance_team
+        resource: over10000
+        actions:
+          approve: EFFECT_DENY
+
+      - principal: finance_team
+        resource: under10000
+        actions:
+          approve: EFFECT_ALLOW
+
+      - principal: finance_manager
+        resource: under10000
+        actions:
+          approve: EFFECT_ALLOW
+
+      - principal: finance_manager
+        resource: over10000
+        actions:
+          approve: EFFECT_ALLOW
